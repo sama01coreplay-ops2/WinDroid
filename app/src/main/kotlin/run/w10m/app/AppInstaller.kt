@@ -660,10 +660,10 @@ object AppInstaller {
             val manifestFile = File(tmp, "AppxManifest.xml").takeIf { it.isFile }
                 ?: tmp.listFiles()?.firstOrNull { it.name.equals("AppxManifest.xml", ignoreCase = true) }
                 ?: throw IOException("AppxManifest.xml missing in ${appx.name}")
-            val originalXml = manifestFile.readText(Charsets.UTF_8)
+            val originalXml = manifestFile.readText(Charsets.UTF_8).removePrefix("\uFEFF")
             val patchedXml = patchManifestForW10M(originalXml)
             if (patchedXml != originalXml) {
-                manifestFile.writeText(patchedXml, Charsets.UTF_8)
+                manifestFile.writeText(patchedXml.replace("\uFEFF", ""), Charsets.UTF_8)
             }
             val parsed = parseAppxManifest(patchedXml)
             val finalDir = File(appsDir(context), safeFolderName(parsed.name.ifBlank { folderKey }))
